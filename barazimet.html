@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sfida Matematikore - Ramiz Iljazi</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #00cec9;
+            --background: #2d3436;
+            --success: #00b894;
+            --error: #d63031;
+            --text: #dfe6e9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6c5ce7 0%, #00cec9 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            color: var(--text);
+        }
+
+        /* Efekti i prapavijës me rrathë për dukje më lojtrake */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: -100px;
+            left: -100px;
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            bottom: -50px;
+            right: -50px;
+            z-index: -1;
+        }
+
+        #game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 450px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        h1 {
+            color: white;
+            margin-top: 0;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+        }
+
+        .creator {
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: -10px;
+            margin-bottom: 25px;
+            font-size: 0.9em;
+        }
+
+        #level-info-container {
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #level-info {
+            font-weight: bold;
+            color: var(--secondary);
+            font-size: 1.1em;
+            margin: 0 15px;
+        }
+
+        #equation {
+            font-size: 42px;
+            margin: 30px 0;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+            font-family: 'Courier New', Courier, monospace; /* Pamje më "matematikore" */
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        input[type="number"] {
+            width: 120px;
+            padding: 15px;
+            font-size: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
+            text-align: center;
+            background: rgba(0,0,0,0.2);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 15px rgba(0, 206, 201, 0.5);
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 0 #009476;
+            transition: all 0.1s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background-color: #00c9a0;
+        }
+
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #009476;
+        }
+
+        #message {
+            margin-top: 20px;
+            font-weight: bold;
+            height: 30px;
+            font-size: 1.3em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        #score-board {
+            margin-top: 30px;
+            font-size: 20px;
+            border-top: 2px solid rgba(255,255,255,0.1);
+            padding-top: 15px;
+            color: white;
+            font-weight: bold;
+        }
+
+        #score {
+            color: #ffeaa7;
+            font-size: 1.2em;
+        }
+
+        /* Animacion për gabimin */
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+
+        .shake {
+            animation: shake 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <h1>🎮 Sfida e Ekuacioneve</h1>
+    <div class="creator">Krijuar nga mësues: Ramiz Iljazi</div>
+    
+    <div id="level-info-container">
+        <span id="level-info">🌟 Niveli: <span id="level">1</span></span>
+    </div>
+
+    <div id="equation">🔄 Duke u ngarkuar...</div>
+    
+    <div class="input-group">
+        <input type="number" id="answer-input" placeholder="x = ?">
+        <button onclick="checkAnswer()">Dërgo 🚀</button>
+    </div>
+    
+    <div id="message"></div>
+    
+    <div id="score-board">
+        🏆 Pikët e Tuaja: <span id="score">0</span>
+    </div>
+</div>
+
+<script>
+    let score = 0;
+    let level = 1;
+    let currentAnswer = 0;
+    const gameContainer = document.getElementById('game-container');
+
+    function generateEquation() {
+        let eqText = "";
+        let a, b, c, d;
+
+        // Pastro animacionin e dridhjes nëse ekziston
+        gameContainer.classList.remove('shake');
+
+        if (level === 1) {
+            // Forma: x + a = b
+            a = Math.floor(Math.random() * 20) + 1;
+            currentAnswer = Math.floor(Math.random() * 20) + 1;
+            b = currentAnswer + a;
+            eqText = `x + ${a} = ${b}`;
+        } else if (level === 2) {
+            // Forma: ax + b = c
+            a = Math.floor(Math.random() * 5) + 2;
+            currentAnswer = Math.floor(Math.random() * 10) + 1;
+            b = Math.floor(Math.random() * 10) + 1;
+            c = (a * currentAnswer) + b;
+            eqText = `${a}x + ${b} = ${c}`;
+        } else {
+            // Forma: ax + b = cx + d
+            currentAnswer = Math.floor(Math.random() * 10) + 1;
+            let c_val = Math.floor(Math.random() * 3) + 1;
+            let a_val = c_val + Math.floor(Math.random() * 4) + 1;
+            b = Math.floor(Math.random() * 20) + 1;
+            d = (a_val * currentAnswer + b) - (c_val * currentAnswer);
+            eqText = `${a_val}x + ${b} = ${c_val}x + ${d}`;
+        }
+
+        document.getElementById('equation').innerText = eqText;
+        document.getElementById('answer-input').value = "";
+        document.getElementById('answer-input').focus(); // Fokusimi automatik te kutia
+        document.getElementById('message').innerText = "";
+    }
+
+    function checkAnswer() {
+        const inputField = document.getElementById('answer-input');
+        const userAnswer = parseInt(inputField.value);
+        const messageElement = document.getElementById('message');
+
+        if (isNaN(userAnswer)) {
+            messageElement.innerText = "Shkruaj një numër! 🤔";
+            messageElement.style.color = "#ffeaa7";
+            return;
+        }
+
+        if (userAnswer === currentAnswer) {
+            score += 10;
+            messageElement.innerText = "Saktë! Je gjeni! 🎉💎";
+            messageElement.style.color = "var(--secondary)";
+            
+            // Ngritja e nivelit pas çdo 3 përgjigjeve të sakta
+            if (score % 30 === 0 && level < 3) {
+                level++;
+                document.getElementById('level').innerText = level;
+                messageElement.innerText = "UAU! Kalove në nivelin " + level + "! 🔥";
+                messageElement.style.color = "#ff9f43";
+            }
+            
+            // Shfaq ekuacionin e ri pas një vonese të vogël
+            setTimeout(generateEquation, 1200);
+        } else {
+            messageElement.innerText = "Gatieeem! Provoje prapë! ❌💪";
+            messageElement.style.color = "var(--error)";
+            
+            // Shto animacionin e dridhjes
+            gameContainer.classList.add('shake');
+            inputField.value = "";
+            inputField.focus();
+            
+            // Hiqe animacionin pas përfundimit që të mund të përsëritet
+            setTimeout(() => {
+                gameContainer.classList.remove('shake');
+            }, 300);
+        }
+        
+        document.getElementById('score').innerText = score;
+    }
+
+    // Mbështetje për butonin Enter
+    document.getElementById('answer-input').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            checkAnswer();
+        }
+    });
+
+    // Fillimi i lojës kur ngarkohet faqja
+    generateEquation();
+</script>
+
+</body>
+</html>
